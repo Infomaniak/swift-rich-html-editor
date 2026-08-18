@@ -14,8 +14,7 @@
 import WebKit
 
 public class RichHTMLWebView: WKWebView {
-    #if canImport(UIKit)
-    #if !os(visionOS)
+    #if canImport(UIKit) && !os(visionOS)
     override public var inputAccessoryView: UIView? {
         get {
             return richHTMLEditorInputAccessoryView
@@ -27,8 +26,12 @@ public class RichHTMLWebView: WKWebView {
 
     private var richHTMLEditorInputAccessoryView: UIView?
     #endif
-
-    public var commands: [HTMLEditorCustomAction] = []
+    #if canImport(UIKit)
+    public var commands: [HTMLEditorCustomAction] = [] {
+        didSet {
+            UIMenuSystem.context.setNeedsRebuild()
+        }
+    }
 
     override public func buildMenu(with builder: UIMenuBuilder) {
         super.buildMenu(with: builder)
