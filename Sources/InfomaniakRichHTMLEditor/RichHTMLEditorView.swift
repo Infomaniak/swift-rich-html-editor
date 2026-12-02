@@ -70,12 +70,10 @@ public class RichHTMLEditorView: PlatformView {
     }
 
     #if canImport(UIKit)
-    public var commands: [HTMLEditorCustomAction] {
-        get {
-            return rawCommands
-        }
-        set {
-            setCommands(newValue)
+    public var customMenuActions: [HTMLEditorCustomAction] = [] {
+        didSet {
+            guard customMenuActions != oldValue else { return }
+            UIMenuSystem.context.setNeedsRebuild()
         }
     }
     #endif
@@ -164,9 +162,6 @@ public class RichHTMLEditorView: PlatformView {
     var rawIsScrollEnabled = false
     var rawIsSpellCheckEnabled = true
     var rawIsAutoCorrectEnabled = true
-    #if canImport(UIKit)
-    var rawCommands: [HTMLEditorCustomAction] = []
-    #endif
     var rawContentHeight = CGFloat.zero
 
     var javaScriptManager: JavaScriptManager!
@@ -235,7 +230,6 @@ public extension RichHTMLEditorView {
         webView = RichHTMLWebView(frame: .zero, configuration: WKWebViewConfiguration())
         webView.translatesAutoresizingMaskIntoConstraints = false
         #if canImport(UIKit)
-        webView.commands = commands
         webView.scrollView.delegate = self
         #endif
         webView.navigationDelegate = self
@@ -318,19 +312,47 @@ public extension RichHTMLEditorView {
     }
 
     #if canImport(UIKit)
-    private func setCommands(_ newCommands: [HTMLEditorCustomAction]) {
-        rawCommands = newCommands
-        if webView != nil {
-            webView.commands = newCommands
-        }
-    }
-
     private func setScrollableBehavior(_ isScrollEnabled: Bool) {
         rawIsScrollEnabled = isScrollEnabled
         webView.scrollView.isScrollEnabled = isScrollEnabled
     }
     #endif
 }
+
+// MARK: - Custom Menu Actions
+
+#if canImport(UIKit)
+public extension RichHTMLEditorView {
+    override func buildMenu(with builder: UIMenuBuilder) {
+        super.buildMenu(with: builder)
+
+        guard builder.system == .context, !customMenuActions.isEmpty else { return }
+
+        let commands = customMenuActions.map { customAction in
+            UICommand(
+                title: customAction.title,
+                action: #selector(performCustomMenuAction(_:)),
+                propertyList: customAction.id
+            )
+        }
+        builder.insertChild(UIMenu(options: .displayInline, children: commands), atStartOfMenu: .standardEdit)
+    }
+
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        if action == #selector(performCustomMenuAction(_:)) {
+            return !customMenuActions.isEmpty
+        }
+        return super.canPerformAction(action, withSender: sender)
+    }
+
+    @objc private func performCustomMenuAction(_ sender: Any?) {
+        guard let command = sender as? UICommand,
+              let id = command.propertyList as? String,
+              let customAction = customMenuActions.first(where: { $0.id == id }) else { return }
+        customAction.action(self)
+    }
+}
+#endif
 
 // MARK: - WKNavigationDelegate
 
