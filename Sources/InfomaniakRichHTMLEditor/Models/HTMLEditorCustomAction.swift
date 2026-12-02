@@ -11,35 +11,23 @@
 //  specific language governing permissions and limitations
 //  under the License.
 
-import Foundation
 #if canImport(UIKit)
-import UIKit
-#endif
+import Foundation
 
-public struct HTMLEditorCustomAction: Equatable {
-    var id: String {
-        title
-    }
+public struct HTMLEditorCustomAction: Identifiable, Equatable, Sendable {
+    public let id: String
+    public let title: String
 
-    let action: (RichHTMLWebView) -> Void
-    let title: String
+    let action: @MainActor (RichHTMLEditorView) -> Void
 
-    public init(title: String, action: @escaping (RichHTMLWebView) -> Void) {
+    public init(id: String, title: String, action: @escaping @MainActor (RichHTMLEditorView) -> Void) {
+        self.id = id
         self.title = title
         self.action = action
     }
 
-    #if canImport(UIKit)
-    var command: UICommand {
-        UICommand(
-            title: title,
-            action: #selector(RichHTMLWebView.performCustomAction(_:)),
-            propertyList: id
-        )
-    }
-    #endif
-
     public static func == (lhs: HTMLEditorCustomAction, rhs: HTMLEditorCustomAction) -> Bool {
-        lhs.id == rhs.id
+        lhs.id == rhs.id && lhs.title == rhs.title
     }
 }
+#endif
