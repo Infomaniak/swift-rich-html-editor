@@ -23,6 +23,15 @@ public extension View {
     func editorScrollable(_ scrollable: Bool) -> some View {
         environment(\.editorScrollable, scrollable)
     }
+
+    /// Adds custom actions at the start of the edit menu of the editor.
+    ///
+    /// - Parameter actions: The actions to display in the edit menu.
+    ///
+    /// - Returns: A view that displays the specified actions in the edit menu of the `RichHTMLEditor` view.
+    func customMenuActions(_ actions: [HTMLEditorCustomAction]) -> some View {
+        environment(\.customMenuActions, actions)
+    }
     #endif
 
     #if canImport(UIKit) && !os(visionOS)

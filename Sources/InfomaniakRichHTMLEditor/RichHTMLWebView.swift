@@ -15,7 +15,7 @@ import WebKit
 
 public class RichHTMLWebView: WKWebView {
     #if canImport(UIKit) && !os(visionOS)
-    public override var inputAccessoryView: UIView? {
+    override public var inputAccessoryView: UIView? {
         get {
             return richHTMLEditorInputAccessoryView
         }

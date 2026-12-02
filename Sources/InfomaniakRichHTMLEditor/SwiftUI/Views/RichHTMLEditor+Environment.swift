@@ -19,6 +19,10 @@ import SwiftUI
 public struct EditorScrollDisable: EnvironmentKey {
     public static let defaultValue = false
 }
+
+public struct CustomMenuActionsKey: EnvironmentKey {
+    public static let defaultValue: [HTMLEditorCustomAction] = []
+}
 #endif
 
 #if canImport(UIKit) && !os(visionOS)
@@ -58,6 +62,11 @@ public extension EnvironmentValues {
     var editorScrollable: Bool {
         get { self[EditorScrollDisable.self] }
         set { self[EditorScrollDisable.self] = newValue }
+    }
+
+    var customMenuActions: [HTMLEditorCustomAction] {
+        get { self[CustomMenuActionsKey.self] }
+        set { self[CustomMenuActionsKey.self] = newValue }
     }
     #endif
 

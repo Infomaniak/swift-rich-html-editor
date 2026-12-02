@@ -22,6 +22,7 @@ public typealias PlateformViewRepresentable = NSViewRepresentable
 public struct RichHTMLEditor: PlateformViewRepresentable {
     #if canImport(UIKit)
     @Environment(\.editorScrollable) private var isEditorScrollable
+    @Environment(\.customMenuActions) private var customMenuActions
     #endif
     #if canImport(UIKit) && !os(visionOS)
     @Environment(\.editorInputAccessoryView) private var editorInputAccessoryView
@@ -58,6 +59,9 @@ public struct RichHTMLEditor: PlateformViewRepresentable {
         richHTMLEditorView.html = html
         richHTMLEditorView.spellCheckEnabled = spellCheckEnabled
         richHTMLEditorView.autoCorrectEnabled = autoCorrectEnabled
+        #if canImport(UIKit)
+        richHTMLEditorView.customMenuActions = customMenuActions
+        #endif
 
         if let css = editorCSS {
             richHTMLEditorView.injectAdditionalCSS(css)
@@ -83,10 +87,13 @@ public struct RichHTMLEditor: PlateformViewRepresentable {
         }
 
         #if canImport(UIKit)
+        richHTMLEditorView.customMenuActions = customMenuActions
+
         if richHTMLEditorView.isScrollEnabled != isEditorScrollable {
             richHTMLEditorView.isScrollEnabled = isEditorScrollable
         }
         #endif
+
         #if canImport(UIKit) && !os(visionOS)
         if richHTMLEditorView.inputAccessoryView != editorInputAccessoryView {
             richHTMLEditorView.inputAccessoryView = editorInputAccessoryView

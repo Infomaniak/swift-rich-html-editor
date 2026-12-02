@@ -70,6 +70,15 @@ public class RichHTMLEditorView: PlatformView {
     }
 
     #if canImport(UIKit)
+    public var customMenuActions: [HTMLEditorCustomAction] = [] {
+        didSet {
+            guard customMenuActions != oldValue else { return }
+            UIMenuSystem.context.setNeedsRebuild()
+        }
+    }
+    #endif
+
+    #if canImport(UIKit)
     /// A Boolean value that indicates whether the responder accepts first responder status.
     override public var canBecomeFirstResponder: Bool {
         return true
@@ -309,6 +318,41 @@ public extension RichHTMLEditorView {
     }
     #endif
 }
+
+// MARK: - Custom Menu Actions
+
+#if canImport(UIKit)
+public extension RichHTMLEditorView {
+    override func buildMenu(with builder: UIMenuBuilder) {
+        super.buildMenu(with: builder)
+
+        guard builder.system == .context, !customMenuActions.isEmpty else { return }
+
+        let commands = customMenuActions.map { customAction in
+            UICommand(
+                title: customAction.title,
+                action: #selector(performCustomMenuAction(_:)),
+                propertyList: customAction.id
+            )
+        }
+        builder.insertChild(UIMenu(options: .displayInline, children: commands), atStartOfMenu: .standardEdit)
+    }
+
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        if action == #selector(performCustomMenuAction(_:)) {
+            return !customMenuActions.isEmpty
+        }
+        return super.canPerformAction(action, withSender: sender)
+    }
+
+    @objc private func performCustomMenuAction(_ sender: Any?) {
+        guard let command = sender as? UICommand,
+              let id = command.propertyList as? String,
+              let customAction = customMenuActions.first(where: { $0.id == id }) else { return }
+        customAction.action(self)
+    }
+}
+#endif
 
 // MARK: - WKNavigationDelegate
 
