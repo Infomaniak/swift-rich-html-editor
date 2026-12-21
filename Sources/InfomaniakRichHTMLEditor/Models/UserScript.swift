@@ -38,6 +38,7 @@ extension UserScript {
         UserScript(name: "commands", injectionTime: .atDocumentStart),
         UserScript(name: "selection", injectionTime: .atDocumentStart),
         UserScript(name: "links", injectionTime: .atDocumentStart),
+        UserScript(name: "paste", injectionTime: .atDocumentStart),
         UserScript(name: "observer", injectionTime: .atDocumentStart),
         UserScript(name: "focus", injectionTime: .atDocumentStart),
 
