@@ -32,5 +32,9 @@ function isValidUrlForLink(text) {
     if (typeof text !== "string" || text === "" || /\s/.test(text)) {
         return false;
     }
-    return /^https?:\/\/\S+$/i.test(text);
+    try {
+        return /^https?:\/\/\S+$/i.test(text) && new URL(text).hostname !== "";
+    } catch {
+        return false;
+    }
 }
