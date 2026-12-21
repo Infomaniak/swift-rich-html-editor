@@ -25,7 +25,7 @@ function handlePasteAsLink(event) {
     }
 
     event.preventDefault();
-    createLink(url, null);
+    createLink(url, "");
 }
 
 function isValidUrlForLink(text) {

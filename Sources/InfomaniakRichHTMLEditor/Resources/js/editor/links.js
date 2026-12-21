@@ -30,7 +30,7 @@ function createLink(url, text) {
         return;
     }
 
-    const trimmedText = text.trim();
+    const trimmedText = text?.trim() ?? "";
     const formattedText = trimmedText === "" ? null : trimmedText;
 
     if (range.collapsed) {
